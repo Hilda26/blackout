@@ -145,6 +145,7 @@ export default function Page() {
               <div>
                 <textarea
                   id="ask"
+                  spellCheck={false}
                   rows={1}
                   value={ask}
                   maxLength={400}
