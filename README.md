@@ -8,6 +8,10 @@ An AI model writes a small calculator in [OpenUI Lang](https://www.openui.com/do
 
 ## Try it
 
+Live: https://blackout-zeta-roan.vercel.app
+
+To run it yourself:
+
 You need Node.js 22.18 or later.
 
 ```bash
