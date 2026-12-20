@@ -1,6 +1,7 @@
 import { generateSystemPrompt, type LibrarySpec } from "@openuidev/lang-core";
 import { examples } from "@/lib/examples";
 import spec from "@/lib/library.spec.json";
+import { lookUp, lookupEnabled } from "@/lib/monid";
 
 const system = generateSystemPrompt({
   cloud: true,
@@ -16,18 +17,26 @@ const system = generateSystemPrompt({
       "If the exact formula would break these limits, use a sound simplification and state it in the Tip.",
       "Give every Dial a min above 0 and a max no more than about 25 times the min. Use everyday units.",
       "Keep labels under 25 characters.",
+      "If real figures from the web are supplied, use them for the Dial defaults (converted to your units) and name where they came from in the Tip. Never invent a source.",
       "Do not make calculators for medicine doses or other decisions where a small reading error could hurt someone. Make a Tool with only a Tip that says why.",
     ],
     examples: examples.map((e) => `User: ${e.ask}\n${e.code}`),
   },
 });
 
+export async function GET() {
+  return Response.json({ lookup: lookupEnabled() });
+}
+
 export async function POST(request: Request) {
   const key = process.env.THESYS_API_KEY;
   if (!key) return Response.json({ error: "No AI key is set up yet, so only the saved examples work." }, { status: 503 });
-  const ask = String((await request.json().catch(() => ({}))).ask ?? "").trim();
+  const body = await request.json().catch(() => ({}));
+  const ask = String(body.ask ?? "").trim();
   if (!ask || ask.length > 400) return Response.json({ error: "Ask a question of up to 400 characters." }, { status: 400 });
 
+  // Optional: ask the web for real figures through Monid before the AI writes the calculator.
+  const found = body.lookup ? await lookUp(ask, request.signal) : null;
   const upstream = await fetch("https://api.thesys.dev/v1/chat/completions", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
@@ -36,7 +45,7 @@ export async function POST(request: Request) {
       stream: true,
       messages: [
         { role: "system", content: system },
-        { role: "user", content: ask },
+        { role: "user", content: found ? `${ask}\n\nReal figures found on the web (use them for the Dial defaults):\n${found.facts}` : ask },
       ],
     }),
     signal: request.signal,
@@ -72,5 +81,5 @@ export async function POST(request: Request) {
       },
     }),
   );
-  return new Response(text.pipeThrough(new TextEncoderStream()), { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+  return new Response(text.pipeThrough(new TextEncoderStream()), { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", ...(found ? { "X-Lookup": Buffer.from(JSON.stringify({ answer: found.answer, sources: found.sources })).toString("base64") } : {}) } });
 }

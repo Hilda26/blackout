@@ -119,3 +119,11 @@ main.dark { background: #090820; }
   .paper { width: auto; min-height: 0; box-shadow: none; padding: 0; background: none; }
   .sheet { width: 190mm; height: 224mm; }
 }
+
+.lookup { display: flex; align-items: center; gap: 10px; margin-top: 10px; color: var(--soft); cursor: pointer; }
+.lookup input { width: 18px; height: 18px; accent-color: var(--blue); }
+.found { margin: 4px 0 14px; padding: 14px 18px; border-radius: 18px; background: rgb(255 255 255 / .55); }
+.found h2 { margin: 0 0 4px; font-size: 17px; }
+.found p { margin: 0; font-size: 15px; line-height: 1.4; }
+.found .from { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--soft); font-size: 13px; }
+.found .from a { color: var(--blue); text-decoration: underline; text-underline-offset: 2px; }

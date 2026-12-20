@@ -1,7 +1,7 @@
 "use client";
 
 import { Renderer } from "@openuidev/react-lang";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { compile, evaluate, extract, format, typicalError } from "@/lib/compile";
 import { examples } from "@/lib/examples";
 import { library } from "@/lib/library";
@@ -16,6 +16,9 @@ export default function Page() {
   const [source, setSource] = useState<"saved" | "live">("saved");
   const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState("");
+  const [canLookup, setCanLookup] = useState(false);
+  const [lookup, setLookup] = useState(true);
+  const [found, setFound] = useState<{ answer: string; sources: { title: string; url: string }[] } | null>(null);
   const [tool, setTool] = useState<Extracted | null>(null);
   const [rulers, setRulers] = useState<Ruler[]>([]);
   const [power, setPower] = useState(true);
@@ -30,7 +33,12 @@ export default function Page() {
   const compiled = useMemo(() => (tool?.answer ? compile(tool.answer.ast, tool.dials, tool.answer) : null), [tool]);
   const error95 = useMemo(() => (compiled?.ok && tool?.answer ? typicalError(compiled.sheet, tool.answer.ast, tool.dials) : 0), [compiled, tool]);
 
+  useEffect(() => {
+    fetch("/api/generate").then((r) => r.json()).then((j) => setCanLookup(Boolean(j.lookup))).catch(() => {});
+  }, []);
+
   const begin = () => {
+    setFound(null);
     abort.current?.abort();
     setCode("");
     setTool(null);
@@ -64,8 +72,10 @@ export default function Page() {
     setSource("live");
     abort.current = new AbortController();
     try {
-      const response = await fetch("/api/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ask }), signal: abort.current.signal });
+      const response = await fetch("/api/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ask, lookup: canLookup && lookup }), signal: abort.current.signal });
       if (!response.ok) throw new Error((await response.json()).error);
+      const header = response.headers.get("X-Lookup");
+      if (header) try { setFound(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(header), (c) => c.charCodeAt(0))))); } catch {}
       const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
       let text = "";
       for (;;) {
@@ -168,8 +178,26 @@ export default function Page() {
                   </button>
                 ))}
               </p>
+              {canLookup && (
+                <label className="lookup">
+                  <input type="checkbox" checked={lookup} onChange={(e) => setLookup(e.target.checked)} /> Look up real numbers on the web first (Monid)
+                </label>
+              )}
               {error && <p className="error" role="alert">{error}</p>}
             </form>
+
+            {found && (
+              <section className="found" aria-label="Found on the web">
+                <h2>Found on the web</h2>
+                {found.answer && <p>{found.answer}</p>}
+                <p className="from">
+                  Sources:{" "}
+                  {found.sources.map((s) => (
+                    <a key={s.url} href={s.url} target="_blank" rel="noreferrer">{s.title}</a>
+                  ))}
+                </p>
+              </section>
+            )}
 
             {result && (
               <section className={`verdict ${off <= Math.ceil(error95) ? "" : "missed"}`} role="status">

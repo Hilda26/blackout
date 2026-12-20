@@ -31,6 +31,10 @@ Use the production build above for demos. In our testing, `npm run dev` sometime
 3. `lib/compile.ts` turns each `+ - * /` between two dials into three scales. Sums use linear scales. Products use logarithmic scales. Constants relabel a scale.
 4. The ruler crosses the middle scale at the answer. Longer formulas take up to three steps.
 
+## Real numbers from the web (Monid)
+
+Tick "Look up real numbers on the web first" and the server asks Monid's Tavily web search for real figures about your question, such as a generator's tank size. The AI uses them as the calculator's starting numbers, and the page shows the answer with its sources. Set `MONID_API_KEY` in `.env.local` to turn it on. Without the key the option is hidden and everything else works. Lookups are cached for a day and capped at 150 a day.
+
 ## Limits
 
 - Only adding, subtracting, multiplying and dividing, with each dial used once. Anything else is refused, with the reason.
