@@ -3,6 +3,7 @@ export const examples = [
   {
     id: "battery",
     ask: "How long will my battery last in a power cut?",
+    short: "battery life",
     code: `root = Tool("Battery in a power cut", [capacity, load, hours, tip])
 $capacity = 1200
 $load = 150
@@ -14,6 +15,7 @@ tip = Tip("Assumes 85% of the battery is usable. Add up the watts of everything 
   {
     id: "trip",
     ask: "What will the fuel for a road trip cost?",
+    short: "trip fuel cost",
     code: `root = Tool("Fuel cost for a trip", [distance, economy, price, cost, tip])
 $distance = 400
 $economy = 12
@@ -27,6 +29,7 @@ tip = Tip("Use the price in your own currency. The answer comes out in the same 
   {
     id: "tank",
     ask: "How many days will our water tank last?",
+    short: "water tank days",
     code: `root = Tool("Days of water left", [tank, people, use, days, tip])
 $tank = 2000
 $people = 5

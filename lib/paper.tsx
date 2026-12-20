@@ -13,8 +13,7 @@ const yOf = (p: number) => TOP + (1 - p) * LENGTH;
 
 function ScaleMarks({ scale, x, side }: { scale: Scale; x: number; side: -1 | 1 }) {
   const heights = scale.ticks.map((t) => t.y);
-  const middle = yOf((Math.min(...heights) + Math.max(...heights)) / 2);
-  const titleX = x + side * 13.5;
+  const titleX = x + side * 15.8;
   return (
     <g className={`scale ${scale.role}`}>
       <line x1={x} x2={x} y1={yOf(Math.max(...heights))} y2={yOf(Math.min(...heights))} />
@@ -22,15 +21,15 @@ function ScaleMarks({ scale, x, side }: { scale: Scale; x: number; side: -1 | 1 
         <g key={t.value}>
           <line x1={x} x2={x + side * (t.text ? 3.2 : t.rank % 2 ? 1.5 : 2.2)} y1={yOf(t.y)} y2={yOf(t.y)} />
           {t.text && (
-            <text x={x + side * 4.2} y={yOf(t.y)} dy="1.1" textAnchor={side === 1 ? "start" : "end"}>
+            <text x={x + side * 4.2} y={yOf(t.y)} dy="1.25" textAnchor={side === 1 ? "start" : "end"}>
               {t.text}
             </text>
           )}
         </g>
       ))}
-      <text className="scale-title" textAnchor="middle" transform={`translate(${titleX} ${middle}) rotate(${side === 1 ? 90 : -90})`}>
+      <text className="scale-title" textAnchor={side === 1 ? "start" : "end"} transform={`translate(${titleX} ${yOf(Math.max(...heights))}) rotate(${side === 1 ? 90 : -90})`}>
         {scale.label}
-        {scale.unit && ` (${scale.unit})`}
+        {scale.unit && !(scale.unit.length > 2 && scale.label.toLowerCase().includes(scale.unit.toLowerCase())) && ` (${scale.unit})`}
       </text>
     </g>
   );
@@ -51,7 +50,7 @@ export function Paper({ sheet, rulers, onRuler }: { sheet: Sheet; rulers: Ruler[
     const ruler = rulers[i] ?? { left: 0.5, right: 0.5 };
     const slope = (yOf(ruler.right) - yOf(ruler.left)) / (x1 - x0);
     const at = (x: number) => yOf(ruler.left) + slope * (x - x0);
-    const reach = 18.5;
+    const reach = sheet.panels.length > 1 ? 16.5 : 18.5;
     const handle = (end: "left" | "right", x: number) => {
       const scale = panel[end];
       const [own, other, pivot] = end === "left" ? [x0, x1, ruler.right] : [x1, x0, ruler.left];
@@ -60,7 +59,7 @@ export function Paper({ sheet, rulers, onRuler }: { sheet: Sheet; rulers: Ruler[
       return (
         <circle
           className="handle"
-          r="2.4"
+          r="2.5"
           cx={x}
           cy={at(x)}
           tabIndex={0}
@@ -91,6 +90,12 @@ export function Paper({ sheet, rulers, onRuler }: { sheet: Sheet; rulers: Ruler[
         <ScaleMarks scale={panel.right} x={x1} side={1} />
         <ScaleMarks scale={panel.mid} x={x0 + (x1 - x0) * panel.midX} side={panel.midX > 0.5 ? -1 : 1} />
         <g className="ruler">
+          <rect
+            className="rule"
+            width={Math.hypot(x1 - x0 + 2 * reach, at(x1 + reach) - at(x0 - reach))}
+            height="9"
+            transform={`translate(${x0 - reach} ${at(x0 - reach)}) rotate(${(Math.atan(slope) * 180) / Math.PI})`}
+          />
           <line className="edge" x1={x0 - reach} x2={x1 + reach} y1={at(x0 - reach)} y2={at(x1 + reach)} />
           {handle("left", x0 - reach)}
           {handle("right", x1 + reach)}

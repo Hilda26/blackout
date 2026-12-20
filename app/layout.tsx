@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { Archivo } from "next/font/google";
+import { Anybody, Familjen_Grotesk } from "next/font/google";
 import "./globals.css";
 
-const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font" });
+const display = Anybody({ subsets: ["latin"], axes: ["wdth"], variable: "--display" });
+const text = Familjen_Grotesk({ subsets: ["latin"], variable: "--text" });
 
 export const metadata: Metadata = {
   title: "Blackout: calculators that work without power",
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={archivo.variable}>
+    <html lang="en" className={`${display.variable} ${text.variable}`}>
       <body>{children}</body>
     </html>
   );

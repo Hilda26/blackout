@@ -11,9 +11,9 @@ type Extracted = ReturnType<typeof extract>;
 const round = (n: number) => new Intl.NumberFormat("en", { maximumSignificantDigits: 3 }).format(n);
 
 export default function Page() {
-  const [ask, setAsk] = useState("");
-  const [code, setCode] = useState("");
-  const [source, setSource] = useState<"none" | "saved" | "live">("none");
+  const [ask, setAsk] = useState(examples[0].ask);
+  const [code, setCode] = useState(examples[0].code);
+  const [source, setSource] = useState<"saved" | "live">("saved");
   const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState("");
   const [tool, setTool] = useState<Extracted | null>(null);
@@ -22,6 +22,8 @@ export default function Page() {
   const [numbers, setNumbers] = useState<Record<string, number>>({});
   const [reading, setReading] = useState("");
   const [result, setResult] = useState<{ read: number; truth: number } | null>(null);
+  const room = useRef<HTMLElement>(null);
+  const sheet = useRef<HTMLElement>(null);
   const run = useRef(0);
   const abort = useRef<AbortController | null>(null);
 
@@ -57,7 +59,7 @@ export default function Page() {
 
   const generate = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!ask.trim()) return;
+    if (!ask.trim() || streaming) return;
     const id = begin();
     setSource("live");
     abort.current = new AbortController();
@@ -90,13 +92,27 @@ export default function Page() {
     if (!compiled?.ok) return;
     const next: Record<string, number> = {};
     for (const panel of compiled.sheet.panels)
-      for (const s of [panel.left, panel.right]) if (s.dial) next[s.dial] = s.ticks[Math.floor(Math.random() * s.ticks.length)].value;
+      for (const s of [panel.left, panel.right]) {
+        if (!s.dial) continue;
+        // Counts such as people should stay whole when the dial moves in whole steps.
+        const step = tool?.dials.find((d) => d.name === s.dial)?.step;
+        const whole = step && step >= 1 ? s.ticks.filter((t) => Number.isInteger(t.value)) : [];
+        const marks = whole.length ? whole : s.ticks;
+        next[s.dial] = marks[Math.floor(Math.random() * marks.length)].value;
+      }
     setNumbers(next);
     setReading("");
     setResult(null);
   };
 
+  const aim = (x: number, y: number) => {
+    room.current?.style.setProperty("--x", `${x}px`);
+    room.current?.style.setProperty("--y", `${y}px`);
+  };
+
   const cutPower = () => {
+    const box = sheet.current!.getBoundingClientRect();
+    aim(box.left + box.width / 2, Math.min(box.top + box.height / 2, innerHeight * 0.6));
     shuffle();
     setRulers([]);
     setPower(false);
@@ -112,101 +128,112 @@ export default function Page() {
   const off = result && result.truth ? Math.abs(result.read / result.truth - 1) * 100 : 0;
 
   return (
-    <main className={power ? "" : "dark"}>
-      <header>
-        <h1>Blackout</h1>
-        <p>Ask for a calculator. Keep using it when the power goes out.</p>
-      </header>
+    <main ref={room} className={power ? "" : "dark"} onPointerMove={power ? undefined : (e) => aim(e.clientX, e.clientY)}>
+      <div className="side">
+        <header>
+          <h1>Blackout</h1>
+          <button className="mains" disabled={!ready} onClick={power ? cutPower : restore}>
+            {power ? "Cut the power" : "Restore power"}
+            <span className="rocker" aria-hidden="true" />
+          </button>
+        </header>
 
-      <form onSubmit={generate} inert={!power}>
-        <label htmlFor="ask">What do you need to work out?</label>
-        <div className="ask">
-          <input id="ask" value={ask} maxLength={400} placeholder="How long will my battery last in a power cut?" onChange={(e) => setAsk(e.target.value)} />
-          <button disabled={streaming || !ask.trim()}>{streaming ? "Making it…" : "Make it"}</button>
-        </div>
-        <div className="saved">
-          <span>Saved examples</span>
-          {examples.map((e) => (
-            <button type="button" key={e.id} onClick={() => playSaved(e)}>
-              {e.ask}
-            </button>
-          ))}
-        </div>
-        {error && <p className="error" role="alert">{error}</p>}
-      </form>
-
-      <div className="bench">
-        <section className="screen" aria-label="App version">
-          {power && code && (
-            <>
-              <Renderer library={library} response={code} isStreaming={streaming} onParseResult={onParse} />
-              {result && (
-                <div className="verdict" role="status">
-                  <h3>{off <= Math.ceil(error95) ? "The paper got it right." : "That reading was off."}</h3>
-                  <p>
-                    {tool!.dials.map((d) => `${d.label} ${format(numbers[d.name])} ${d.unit}`.trim()).join(", ")}
-                  </p>
-                  <dl>
-                    <div><dt>You read</dt><dd>{round(result.read)}</dd></div>
-                    <div><dt>Computer says</dt><dd>{round(result.truth)}</dd></div>
-                    <div><dt>Difference</dt><dd>{off.toFixed(1)}%</dd></div>
-                  </dl>
-                </div>
-              )}
-              <details>
-                <summary>{source === "live" ? "OpenUI Lang from the AI" : "OpenUI Lang (saved example)"}</summary>
-                <pre>{code}</pre>
-              </details>
-            </>
-          )}
-          {power && !code && !streaming && <p className="empty">The working app appears here.</p>}
-          {power && !code && streaming && <p className="empty">Waiting for the first line…</p>}
-          {!power && <p className="empty">No power</p>}
-        </section>
-
-        <section className="paper" aria-label="Paper version">
-          {compiled?.ok ? (
-            <>
-              <h2>{tool!.title}</h2>
-              <p className="how">
-                {compiled.sheet.panels.length > 1
-                  ? "Lay the ruler across the two outer scales and read the middle one. Carry that number to the next step."
-                  : "Lay the ruler across the two outer scales. Read the answer where it crosses the middle one."}
+        {power ? (
+          <>
+            <form className="ask" onSubmit={generate}>
+              <label htmlFor="ask">Ask for a calculator. Keep using it when the power goes out.</label>
+              <div>
+                <textarea
+                  id="ask"
+                  rows={1}
+                  value={ask}
+                  maxLength={400}
+                  placeholder="What do you need to work out?"
+                  onFocus={(e) => e.target.select()}
+                  onChange={(e) => setAsk(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
+                    e.preventDefault();
+                    e.currentTarget.form!.requestSubmit();
+                  }}
+                />
+                <button disabled={streaming || !ask.trim()}>{streaming ? "Making it…" : "Make it"}</button>
+              </div>
+              <p className="saved">
+                Or try
+                {examples.map((e) => (
+                  <button type="button" key={e.id} aria-label={e.ask} aria-pressed={source === "saved" && ask === e.ask} onClick={() => playSaved(e)}>
+                    {e.short}
+                  </button>
+                ))}
               </p>
-              <Paper sheet={compiled.sheet} rulers={rulers} onRuler={(i, r) => setRulers((all) => compiled.sheet.panels.map((_, j) => (j === i ? r : (all[j] ?? { left: 0.5, right: 0.5 }))))} />
-              <p className="fine">Expect 19 readings in 20 to be within about {Math.ceil(error95)}%. Calculated for half a millimetre of slip on a full-size A4 print.</p>
-            </>
-          ) : (
-            <p className="empty">{compiled && !streaming ? `This one can’t go on paper. ${compiled.reason}` : streaming ? "Drawing starts when the formula arrives…" : "The paper version appears here."}</p>
-          )}
-        </section>
+              {error && <p className="error" role="alert">{error}</p>}
+            </form>
+
+            {result && (
+              <section className={`verdict ${off <= Math.ceil(error95) ? "" : "missed"}`} role="status">
+                <h2>{off <= Math.ceil(error95) ? "The paper got it right." : "That reading was off."}</h2>
+                <p>
+                  You read <b>{round(result.read)}</b>. The computer says <b>{round(result.truth)}</b>. That is {off > 100 ? "more than 100" : off.toFixed(1)}% apart, for{" "}
+                  {tool!.dials.map((d) => `${d.label.toLowerCase()} ${format(numbers[d.name])} ${d.unit}`.trim()).join(" and ")}.
+                </p>
+              </section>
+            )}
+
+            <section className="device" aria-label="App version">
+              {code ? <Renderer library={library} response={code} isStreaming={streaming} onParseResult={onParse} /> : <p className="waiting">{streaming ? "Writing your calculator…" : "Ask a question to start."}</p>}
+              {code && (
+                <details>
+                  <summary>{source === "live" ? "See the OpenUI code the AI wrote" : "See the OpenUI code (saved example)"}</summary>
+                  <pre>{code}</pre>
+                </details>
+              )}
+            </section>
+          </>
+        ) : (
+          <form className="slip" onSubmit={(e) => { e.preventDefault(); restore(); }}>
+            <h2>No power. Use the paper.</h2>
+            <p>Drag the red dots until the ruler crosses these numbers on the outer scales.</p>
+            {tool!.dials.map((d) => (
+              <label key={d.name}>
+                {d.label}
+                <span><input type="number" step="any" min={d.min} max={d.max} required value={Number.isNaN(numbers[d.name]) ? "" : (numbers[d.name] ?? "")} onChange={(e) => setNumbers({ ...numbers, [d.name]: e.target.valueAsNumber })} /> {d.unit}</span>
+              </label>
+            ))}
+            <label className="reading">
+              What does the {tool!.answer!.label.toLowerCase()} scale say?
+              <span><input type="number" step="any" value={reading} onChange={(e) => setReading(e.target.value)} /> {tool!.answer!.unit}</span>
+            </label>
+            <div>
+              <button disabled={!reading.trim()}>Check my reading</button>
+              <button type="button" className="plain" onClick={shuffle}>New numbers</button>
+            </div>
+          </form>
+        )}
       </div>
 
-      {ready && (
-        <section className="controls" aria-label="Blackout">
-          {power ? (
-            <>
-              <button className="switch" onClick={cutPower}>Cut the power</button>
-              <button onClick={() => window.print()}>Print the paper</button>
-            </>
-          ) : (
-            <form onSubmit={(e) => { e.preventDefault(); restore(); }}>
-              {tool!.dials.map((d) => (
-                <label key={d.name}>
-                  {d.label}
-                  <span><input type="number" step="any" min={d.min} max={d.max} required value={Number.isNaN(numbers[d.name]) ? "" : (numbers[d.name] ?? "")} onChange={(e) => setNumbers({ ...numbers, [d.name]: e.target.valueAsNumber })} /> {d.unit}</span>
-                </label>
-              ))}
-              <button type="button" onClick={shuffle}>New numbers</button>
-              <label className="reading">
-                Your reading
-                <span><input type="number" step="any" value={reading} onChange={(e) => setReading(e.target.value)} /> {tool!.answer!.unit}</span>
-              </label>
-              <button className="switch">Restore power{reading ? " and check" : ""}</button>
-            </form>
-          )}
-        </section>
-      )}
+      <section ref={sheet} className="paper" aria-label="Paper version">
+        {compiled?.ok ? (
+          <>
+            <div className="paper-head">
+              <div>
+                <h2>{tool!.title}</h2>
+                <p>
+                  {compiled.sheet.panels.length > 1
+                    ? "Lay a ruler across the outer scales and read the middle one. Carry that number to the next step."
+                    : "Lay a ruler across the outer scales. The middle scale shows the answer."}
+                </p>
+              </div>
+              {ready && <button className="plain" style={{ visibility: power ? "visible" : "hidden" }} onClick={() => window.print()}>Print</button>}
+            </div>
+            <Paper sheet={compiled.sheet} rulers={rulers} onRuler={(i, r) => setRulers((all) => compiled.sheet.panels.map((_, j) => (j === i ? r : (all[j] ?? { left: 0.5, right: 0.5 }))))} />
+            <p className="fine">Expect 19 readings in 20 to be within about {Math.ceil(error95)}%. Calculated for half a millimetre of slip when printed full size.</p>
+          </>
+        ) : (
+          <p className="empty">{compiled && !streaming ? `This one can’t go on paper. ${compiled.reason}` : tool && !tool.answer && !streaming ? "There is no formula here to draw." : "The paper version draws itself when the formula arrives."}</p>
+        )}
+      </section>
+      <div className="night" aria-hidden="true" />
     </main>
   );
 }

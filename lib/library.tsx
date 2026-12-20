@@ -31,6 +31,7 @@ const Dial = defineComponent({
           max={props.max}
           step={props.step ?? "any"}
           value={value}
+          style={{ "--fill": `${((value - props.min) / (props.max - props.min)) * 100}%` } as React.CSSProperties}
           onChange={(e) => field.setValue(Number(e.target.value) as any)}
         />
       </label>

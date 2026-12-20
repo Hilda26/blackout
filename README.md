@@ -4,6 +4,8 @@ Ask for a calculator. Get a working app, and a paper version you can keep using 
 
 An AI model writes a small calculator in [OpenUI Lang](https://www.openui.com/docs/openui-lang/syntax). OpenUI renders it as an app. At the same time, Blackout compiles the same live formula into a **nomogram**: a chart that gives the answer when a ruler is laid across it.
 
+![Blackout: a battery calculator beside its paper chart](docs/blackout.png)
+
 ## Try it
 
 You need Node.js 22.18 or later.
