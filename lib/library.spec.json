@@ -1,0 +1,142 @@
+{
+  "root": "Tool",
+  "components": {
+    "Tool": {
+      "signature": "Tool(title: string, children: (Dial | Answer | Tip)[])",
+      "description": "The calculator. Holds the dials, then one Answer, then one Tip."
+    },
+    "Dial": {
+      "signature": "Dial(label: string, value: $binding<number>, min: number, max: number, step?: number, unit?: string)",
+      "description": "A number the person can change. Bind value to a $variable."
+    },
+    "Answer": {
+      "signature": "Answer(label: string, value: number, unit?: string)",
+      "description": "The single result. value is a live formula over the $variables."
+    },
+    "Tip": {
+      "signature": "Tip(text: string)",
+      "description": "One short sentence stating an assumption or how to measure something."
+    }
+  },
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "Tool": {
+        "$ref": "#/$defs/Tool"
+      },
+      "Dial": {
+        "$ref": "#/$defs/Dial"
+      },
+      "Answer": {
+        "$ref": "#/$defs/Answer"
+      },
+      "Tip": {
+        "$ref": "#/$defs/Tip"
+      }
+    },
+    "required": [
+      "Tool",
+      "Dial",
+      "Answer",
+      "Tip"
+    ],
+    "additionalProperties": false,
+    "$defs": {
+      "Tool": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Dial"
+                },
+                {
+                  "$ref": "#/$defs/Answer"
+                },
+                {
+                  "$ref": "#/$defs/Tip"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "title",
+          "children"
+        ],
+        "additionalProperties": false,
+        "description": "The calculator. Holds the dials, then one Answer, then one Tip."
+      },
+      "Dial": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          },
+          "min": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
+          },
+          "step": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value",
+          "min",
+          "max"
+        ],
+        "additionalProperties": false,
+        "description": "A number the person can change. Bind value to a $variable."
+      },
+      "Answer": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "additionalProperties": false,
+        "description": "The single result. value is a live formula over the $variables."
+      },
+      "Tip": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false,
+        "description": "One short sentence stating an assumption or how to measure something."
+      }
+    }
+  }
+}

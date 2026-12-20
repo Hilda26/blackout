@@ -1,0 +1,86 @@
+:root {
+  --bench: #cfd8d6; --ink: #10201f; --soft: #4b5f5d; --paper: #fafcf9; --screen: #ffffff;
+  --green: #00695a; --blue: #1d4fa3; --red: #d0281f; --line: #a9b8b5;
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--bench); color: var(--ink); font: 400 16px/1.45 var(--font), sans-serif; }
+main { min-height: 100dvh; padding: 28px clamp(16px, 4vw, 56px) 110px; transition: background .5s; }
+main > * { max-width: 1240px; margin-inline: auto; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; margin-bottom: 22px; }
+h1 { font-size: 34px; font-weight: 800; font-stretch: 78%; letter-spacing: -.01em; line-height: 1; }
+header p { color: var(--soft); }
+h2 { font-size: 24px; font-weight: 700; font-stretch: 85%; line-height: 1.15; text-wrap: balance; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 1px solid var(--ink); background: none; border-radius: 6px; padding: 9px 16px; font-weight: 600; white-space: nowrap; }
+button:hover:not(:disabled) { background: rgb(16 32 31 / .08); }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+form > label { font-weight: 600; }
+.ask { display: flex; gap: 10px; margin: 6px 0 12px; }
+.ask input { flex: 1; min-width: 0; padding: 12px 14px; font-size: 18px; border: 1px solid var(--ink); border-radius: 6px; background: var(--screen); }
+.ask button { background: var(--ink); color: #fff; }
+.ask button:hover:not(:disabled) { background: var(--green); }
+.saved { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 18px; font-size: 15px; color: var(--soft); }
+.saved button { border: 0; padding: 4px 0; font-weight: 400; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; white-space: normal; text-align: left; }
+.saved button:hover { background: none !important; color: var(--green); }
+.error { margin-top: 10px; color: #a3160e; font-weight: 600; }
+.bench { display: grid; grid-template-columns: minmax(300px, 5fr) 7fr; gap: 24px; margin-top: 24px; align-items: start; }
+.screen { background: var(--screen); border-radius: 14px; padding: 28px; min-height: 420px; display: flex; flex-direction: column; }
+.empty { margin: auto; color: var(--soft); text-align: center; max-width: 34ch; }
+.tool { display: grid; gap: 22px; }
+.dial { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; }
+.dial output { font-weight: 700; font-variant-numeric: tabular-nums; }
+.dial input { grid-column: 1 / -1; width: 100%; accent-color: var(--green); height: 24px; }
+small { font-size: .8em; font-weight: 500; color: var(--soft); }
+.answer { border-top: 2px solid var(--ink); padding-top: 16px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.answer strong { font-size: 46px; line-height: 1; font-stretch: 80%; font-variant-numeric: tabular-nums; }
+.answer small { font-size: 20px; }
+.tip { color: var(--soft); font-size: 15px; }
+details { margin-top: 24px; font-size: 14px; color: var(--soft); }
+summary { cursor: pointer; }
+pre { margin-top: 8px; white-space: pre-wrap; overflow-wrap: anywhere; font: 12.5px/1.5 ui-monospace, Consolas, monospace; color: var(--ink); }
+.verdict { margin-top: 24px; padding: 18px 20px; background: #e2efe9; border-radius: 8px; }
+.verdict h3 { font-size: 20px; }
+.verdict p { font-size: 14px; color: var(--soft); }
+.verdict dl { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 10px; }
+dt { font-size: 13px; color: var(--soft); }
+dd { margin: 0; font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.paper { background: var(--paper); padding: 28px clamp(8px, 2.5vw, 34px); min-height: 420px; display: flex; flex-direction: column; box-shadow: 0 1px 2px rgb(16 32 31 / .25), 0 14px 34px -18px rgb(16 32 31 / .5); transition: filter .6s; }
+.how { color: var(--soft); max-width: 60ch; margin: 4px 0 10px; }
+.sheet { width: 100%; height: auto; touch-action: pan-y; overflow: visible; }
+.scale line { stroke: currentColor; stroke-width: .28; }
+.scale text { font-size: 3.3px; font-stretch: 85%; fill: currentColor; font-variant-numeric: tabular-nums; }
+.scale .scale-title { font-size: 4px; font-weight: 700; }
+.scale.input { color: var(--ink); }
+.scale.carry { color: var(--blue); }
+.scale.answer { color: var(--green); }
+.step { font-size: 4px; font-weight: 700; fill: var(--soft); }
+.edge { stroke: var(--red); stroke-width: .4; }
+.handle { fill: var(--red); stroke: transparent; stroke-width: 5; pointer-events: all; cursor: ns-resize; touch-action: none; }
+.handle:focus-visible { outline: none; stroke: rgb(29 79 163 / .45); }
+.fine { font-size: 13px; color: var(--soft); margin-top: 8px; }
+.controls { position: sticky; bottom: 16px; margin-top: 20px; display: flex; gap: 10px; justify-content: flex-end; }
+.controls > button { background: var(--bench); }
+.controls button.switch { background: var(--red); border-color: var(--red); color: #fff; }
+.controls button.switch:hover { background: #a91d16; }
+.controls form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 18px; padding: 16px 20px; border-radius: 10px; background: #1d1a15; color: #f2e6cf; width: 100%; }
+.controls label { display: grid; gap: 2px; font-size: 14px; }
+.controls input { width: 104px; padding: 7px 9px; border-radius: 5px; border: 1px solid #8d8069; background: #0d0b08; }
+.controls form button { border-color: #8d8069; }
+.controls form button:hover { background: #342e24; }
+.reading { margin-left: auto; font-weight: 700; }
+.dark { background: #080706; }
+.dark header, .dark > form { opacity: .12; }
+.dark .screen { background: #0e0d0b; }
+.dark .screen .empty { color: #6d6456; }
+.dark .paper { box-shadow: 0 0 120px 10px rgb(255 170 70 / .28); background: radial-gradient(circle at 50% 42%, #fff3d9, #f3d9a8 60%, #c99f63); }
+@media (max-width: 860px) { .bench { grid-template-columns: 1fr; } .reading { margin-left: 0; } .dark .screen { display: none; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media print {
+  @page { size: A4 portrait; margin: 10mm; }
+  body, main { background: none; padding: 0; }
+  header, main > form, .screen, .controls, .ruler { display: none !important; }
+  .bench { display: block; margin: 0; }
+  .paper { box-shadow: none; padding: 0; background: none; }
+  .sheet { width: 190mm; height: 224mm; }
+}

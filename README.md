@@ -1,0 +1,40 @@
+# Blackout
+
+Ask for a calculator. Get a working app, and a paper version you can keep using when the power goes out.
+
+An AI model writes a small calculator in [OpenUI Lang](https://www.openui.com/docs/openui-lang/syntax). OpenUI renders it as an app. At the same time, Blackout compiles the same live formula into a **nomogram**: a chart that gives the answer when a ruler is laid across it.
+
+## Try it
+
+You need Node.js 22.18 or later.
+
+```bash
+npm install
+npm run build
+npm start
+```
+
+Open http://localhost:3210. The saved examples work without a key. To ask your own questions, copy `.env.example` to `.env.local` and add a free OpenUI key.
+
+Use the production build above for demos. In our testing, `npm run dev` sometimes ignored clicks.
+
+## How it works
+
+1. The model streams OpenUI Lang: dials bound to `$variables`, and one `Answer` formula.
+2. OpenUI's own parser turns the formula into a tree.
+3. `lib/compile.ts` turns each `+ - * /` between two dials into three scales. Sums use linear scales. Products use logarithmic scales. Constants relabel a scale.
+4. The ruler crosses the middle scale at the answer. Longer formulas take up to three steps.
+
+## Limits
+
+- Only adding, subtracting, multiplying and dividing, with each dial used once. Anything else is refused, with the reason.
+- The accuracy shown on each sheet is calculated for half a millimetre of slip. It has not been measured on printed paper.
+- Do not use it for medicine doses or anything where a small reading error could hurt someone.
+
+## Tests
+
+```bash
+npm test
+```
+
+The tests compare the chart geometry with ordinary arithmetic across 12 kinds of formula, 500 random inputs each.
