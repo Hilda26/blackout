@@ -231,7 +231,7 @@ export function readSheet(sheet: Sheet, values: Record<string, number>, wobble: 
 }
 
 /** Marks a scale with round numbers, as finely as the spacing allows. */
-export function ticks(lo: number, hi: number, pos: Fn, minGap = 0.0085, labelGap = 0.028): Tick[] {
+export function ticks(lo: number, hi: number, pos: Fn, minGap = 0.0085, labelGap = 0.021): Tick[] {
   const found = new Map<number, Tick>();
   /** Marks that are labelled together or not at all, so a scale never shows a lone odd number. */
   const groups: { depth: number; options: number[][] }[] = [];

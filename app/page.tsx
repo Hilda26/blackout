@@ -222,7 +222,7 @@ export default function Page() {
         ) : (
           <form className="slip" onSubmit={(e) => { e.preventDefault(); restore(); }}>
             <h2>No power. Use the paper.</h2>
-            <p>Drag the red dots until the ruler crosses these numbers on the outer scales.</p>
+            <p>Drag the red dots until the ruler crosses these numbers on the outer scales. The red number by each dot shows where it is now.</p>
             {tool!.dials.map((d) => (
               <label key={d.name}>
                 {d.label}
@@ -255,7 +255,7 @@ export default function Page() {
               </div>
               {ready && <button className="plain" style={{ visibility: power ? "visible" : "hidden" }} onClick={() => window.print()}>Print</button>}
             </div>
-            <Paper sheet={compiled.sheet} rulers={rulers} onRuler={(i, r) => setRulers((all) => compiled.sheet.panels.map((_, j) => (j === i ? r : (all[j] ?? { left: 0.5, right: 0.5 }))))} />
+            <Paper sheet={compiled.sheet} reveal={!!result} rulers={rulers} onRuler={(i, r) => setRulers((all) => compiled.sheet.panels.map((_, j) => (j === i ? r : (all[j] ?? { left: 0.5, right: 0.5 }))))} />
             <p className="fine">Expect 19 readings in 20 to be within about {Math.ceil(error95)}%. Calculated for half a millimetre of slip when printed full size.</p>
           </>
         ) : (

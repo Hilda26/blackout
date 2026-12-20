@@ -35,7 +35,9 @@ function ScaleMarks({ scale, x, side }: { scale: Scale; x: number; side: -1 | 1 
   );
 }
 
-export function Paper({ sheet, rulers, onRuler }: { sheet: Sheet; rulers: Ruler[]; onRuler: (panel: number, ruler: Ruler) => void }) {
+const show = (n: number) => Number(n.toPrecision(3)).toLocaleString("en-US");
+
+export function Paper({ sheet, rulers, onRuler, reveal = false }: { sheet: Sheet; rulers: Ruler[]; onRuler: (panel: number, ruler: Ruler) => void; reveal?: boolean }) {
   const svg = useRef<SVGSVGElement>(null);
   const width = W / sheet.panels.length;
   const heightAt = (e: React.PointerEvent) => {
@@ -57,6 +59,10 @@ export function Paper({ sheet, rulers, onRuler }: { sheet: Sheet; rulers: Ruler[
       // The handle sits outside the scale, so work back to the height where the ruler meets it.
       const drag = (e: React.PointerEvent) => pivot + ((heightAt(e) - pivot) * (own - other)) / (x - other);
       return (
+        <>
+        <text className="dot-tag" x={end === "left" ? 0.6 : W - 0.6} y={at(x) - 7.2} textAnchor={end === "left" ? "start" : "end"} aria-hidden="true">
+          {show(scale.at(ruler[end]))}
+        </text>
         <circle
           className="handle"
           r="2.5"
@@ -77,6 +83,7 @@ export function Paper({ sheet, rulers, onRuler }: { sheet: Sheet; rulers: Ruler[
             onRuler(i, { ...ruler, [end]: Math.min(1.02, Math.max(-0.02, next)) });
           }}
         />
+        </>
       );
     };
     return (
@@ -99,6 +106,15 @@ export function Paper({ sheet, rulers, onRuler }: { sheet: Sheet; rulers: Ruler[
           <line className="edge" x1={x0 - reach} x2={x1 + reach} y1={at(x0 - reach)} y2={at(x1 + reach)} />
           {handle("left", x0 - reach)}
           {handle("right", x1 + reach)}
+          {reveal && (() => {
+            const at2 = ruler.left + (ruler.right - ruler.left) * panel.midX;
+            const xm = x0 + (x1 - x0) * panel.midX, labelSide = panel.midX > 0.5 ? -1 : 1;
+            return (
+              <text className="dot-tag cross" x={xm - labelSide * 4.2} y={yOf(at2)} dy="1.5" textAnchor={labelSide === 1 ? "end" : "start"} aria-hidden="true">
+                {show(panel.mid.at(at2))}
+              </text>
+            );
+          })()}
         </g>
       </g>
     );

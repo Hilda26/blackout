@@ -83,6 +83,7 @@ pre { margin-top: 8px; white-space: pre-wrap; overflow-wrap: anywhere; font: 12.
 .rule { fill: rgb(43 61 180 / .13); }
 .edge { stroke: var(--red); stroke-width: .5; }
 .handle { fill: var(--red); stroke: transparent; stroke-width: 6; pointer-events: all; cursor: ns-resize; touch-action: none; outline: none !important; }
+.dot-tag { font-size: 4.6px; font-weight: 700; fill: var(--red); paint-order: stroke; stroke: var(--sheet); stroke-width: 3px; stroke-linejoin: round; font-variant-numeric: tabular-nums; pointer-events: none; }
 .handle:focus-visible { outline: none; stroke: rgb(43 61 180 / .4); }
 .fine { font-size: 14px; margin-top: auto; padding-top: 8px; }
 
